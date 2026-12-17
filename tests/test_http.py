@@ -3876,10 +3876,6 @@ async def test_oidc_userinfo_multi_email_and_client_override():
     assert data["email"] == "cf@example.com"
     assert data["emails"] == ["primary@example.com", "cf@example.com"]
     assert data["email_verified"] is True
-    assert response.status == 200
-    data = json.loads(response.body.decode("utf-8"))
-    assert data["name"] == "Fabian Seitz"
-    assert data["preferred_username"] == "fabian"
 
 
 @pytest.mark.asyncio

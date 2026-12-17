@@ -60,7 +60,7 @@ def _resolve_issuer_url(hass: HomeAssistant) -> str:
 
         base = get_url(hass, allow_internal=True, prefer_external=True).rstrip("/")
         return f"{base}/oidc" if base else ""
-    except (ImportError, NoURLAvailableError):
+    except (ImportError, NoURLAvailableError, TypeError):
         return ""
 
 

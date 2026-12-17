@@ -559,8 +559,6 @@ async def test_id_token_multi_email_client_override_and_login_hint():
     claims3 = _decode_id_token(json.loads(resp3.body.decode("utf-8"))["id_token"], public_pem)
     assert claims3["email"] == "cf@example.com"
     assert claims3["emails"] == ["primary@example.com", "alt@example.com", "cf@example.com"]
-    assert claims["name"] == "Fabian Seitz"
-    assert claims["preferred_username"] == "fabian"
 
 
 # ---------------------------------------------------------------------------

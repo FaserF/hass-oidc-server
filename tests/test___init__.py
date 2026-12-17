@@ -1249,7 +1249,8 @@ class TestServiceEdgeCases:
                     "client_host": "claude.ai",
                     "active_sessions": 1,
                 }
-            ]
+            ],
+            "issuer_url": "",
         }
         message = mock_hass.services.async_call.call_args[0][2]["message"]
         assert "Signed in through a metadata document" in message
