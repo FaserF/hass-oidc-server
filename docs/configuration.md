@@ -15,6 +15,8 @@ Change the options later under Settings > Devices & services > OIDC Provider > C
 | Require PKCE | On | Every sign-in must use PKCE, see [Require PKCE](#require-pkce) |
 | Allow client metadata documents | On | Clients such as Claude sign in without registering, see [Allow client metadata documents](#allow-client-metadata-documents) |
 | Allow dynamic client registration | Off | Clients may register themselves, see [Allow dynamic client registration](#allow-dynamic-client-registration) |
+| Mark mapped emails as verified | Off | Emit `email_verified: true` for mapped emails, see [Mark mapped emails as verified](#mark-mapped-emails-as-verified) |
+| Configure user email mappings | Off | Manage per-user email lists and per-client overrides, see [Configure user email mappings](#configure-user-email-mappings) |
 
 The defaults are those of a new install. An install set up before version 1.8.0 may have other values; see [Upgrading from an older release](#upgrading-from-an-older-release).
 
@@ -45,6 +47,18 @@ While it is on:
 - A client may register without a secret by asking for the `none` authentication method, and is then a public client that must use PKCE. Any other method it asks for that is not supported becomes `client_secret_basic`.
 
 Clients you registered yourself, and clients that registered themselves before version 1.8.0, are never removed automatically.
+
+## Mark mapped emails as verified
+
+When enabled alongside configured user email mappings, tokens and UserInfo responses for mapped accounts include `"email_verified": true`. Enable this only when the mapped email addresses are verified.
+
+## Configure user email mappings
+
+Enable this option and submit the form to open the structured email mapping menu, where you can assign a primary email address and optional additional email addresses to any Home Assistant user (for accounts whose username or display name is not an email), as well as per-client email overrides.
+
+- The primary email (or an address matching `login_hint`, or a configured per-client override) is emitted as the standard `email` claim.
+- When a user has more than one configured email address, the full list is also emitted in the `emails` claim.
+- Existing `user_email_map` configurations stored in legacy string format (`alice=alice@example.com`) continue to work seamlessly.
 
 ## Upgrading from an older release
 
