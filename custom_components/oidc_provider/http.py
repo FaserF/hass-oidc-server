@@ -760,6 +760,16 @@ def _looks_like_email(value: str) -> bool:
     return bool(local) and "." in domain
 
 
+def _resolve_preferred_username(user: Any) -> str | None:
+    """Return the Home Assistant local username for a user, if present."""
+    for credential in getattr(user, "credentials", []):
+        if credential.auth_provider_type == "homeassistant":
+            uname = str((credential.data or {}).get("username", "") or "").strip()
+            if uname:
+                return uname
+    return None
+
+
 def _dedupe_emails(emails: list[str]) -> list[str]:
     """Deduplicate email addresses case-insensitively while preserving order."""
     seen: set[str] = set()
@@ -1225,6 +1235,7 @@ class OIDCDiscoveryView(HomeAssistantView):
             "claims_supported": [
                 "sub",
                 "name",
+                "preferred_username",
                 "email",
                 "email_verified",
                 "groups",
@@ -2297,6 +2308,9 @@ class OIDCTokenView(HomeAssistantView):
 
         if user and SCOPE_PROFILE in requested_scopes:
             payload["name"] = user.name
+            preferred_username = _resolve_preferred_username(user)
+            if preferred_username:
+                payload["preferred_username"] = preferred_username
 
         if user and SCOPE_EMAIL in requested_scopes:
             payload.update(
@@ -2380,6 +2394,9 @@ class OIDCUserInfoView(HomeAssistantView):
 
             if SCOPE_PROFILE in requested_scopes:
                 userinfo["name"] = user.name
+                preferred_username = _resolve_preferred_username(user)
+                if preferred_username:
+                    userinfo["preferred_username"] = preferred_username
 
             if SCOPE_EMAIL in requested_scopes:
                 userinfo.update(

@@ -405,12 +405,14 @@ async def test_id_token_excludes_claims_when_scopes_absent():
     body = json.loads(response.body.decode("utf-8"))
     claims = _decode_id_token(body["id_token"], public_pem)
 
-    for absent in ("name", "email", "email_verified", "groups"):
+    for absent in ("name", "preferred_username", "email", "email_verified", "groups"):
         assert absent not in claims
 
 
 @pytest.mark.asyncio
 async def test_id_token_uses_user_email_map_when_configured():
+async def test_id_token_includes_preferred_username_in_profile_scope():
+    """Profile scope includes preferred_username from the homeassistant credential."""
     private_key, public_pem = _make_keys()
     verifier, challenge = _pkce_pair()
     user = _make_user(name="Fabian Seitz", username="fabian")
@@ -423,6 +425,7 @@ async def test_id_token_uses_user_email_map_when_configured():
             "redirect_uri": "https://example.com/callback",
             "user_id": "user123",
             "scope": "openid email",
+            "scope": "openid profile",
             "nonce": None,
             "auth_time": int(time.time()),
             "code_challenge": challenge,
@@ -528,6 +531,8 @@ async def test_id_token_multi_email_client_override_and_login_hint():
     claims3 = _decode_id_token(json.loads(resp3.body.decode("utf-8"))["id_token"], public_pem)
     assert claims3["email"] == "cf@example.com"
     assert claims3["emails"] == ["primary@example.com", "alt@example.com", "cf@example.com"]
+    assert claims["name"] == "Fabian Seitz"
+    assert claims["preferred_username"] == "fabian"
 
 
 # ---------------------------------------------------------------------------
