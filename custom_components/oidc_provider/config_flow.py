@@ -140,6 +140,42 @@ class OIDCProviderOptionsFlow(config_entries.OptionsFlow):
             if isinstance(client, dict)
         ]
 
+    def _discover_email_candidates(self) -> list[str]:
+        """Collect known and auto-detected email addresses for selector suggestions."""
+        candidates: list[str] = []
+        try:
+            user_map = _parse_user_email_map(
+                self._working_options.get(CONF_USER_EMAIL_MAP, DEFAULT_USER_EMAIL_MAP)
+            )
+            for emails in user_map.values():
+                candidates.extend(emails)
+        except ValueError:
+            pass
+        try:
+            overrides = _parse_client_email_overrides(
+                self._working_options.get(CONF_CLIENT_EMAIL_OVERRIDES, DEFAULT_CLIENT_EMAIL_OVERRIDES)
+            )
+            for per_user in overrides.values():
+                candidates.extend(per_user.values())
+        except ValueError:
+            pass
+
+        states = getattr(self.hass, "states", None) if self.hass else None
+        if states is not None and hasattr(states, "async_all"):
+            try:
+                for state in states.async_all("person") or []:
+                    attrs = getattr(state, "attributes", None) or {}
+                    email = str(attrs.get("email", "") or "").strip()
+                    if email and _looks_like_email(email):
+                        candidates.append(email)
+            except Exception:
+                pass
+
+        try:
+            return _dedupe_emails(candidates)
+        except ValueError:
+            return []
+
     def _format_mappings_summary(self) -> str:
         """Render a human-readable summary of current email mappings and overrides."""
         try:
@@ -287,24 +323,33 @@ class OIDCProviderOptionsFlow(config_entries.OptionsFlow):
                     return await self.async_step_email_menu()
 
         user_options = await self._user_select_options()
+        email_candidates = self._discover_email_candidates()
+        default_user = user_options[0]["value"] if len(user_options) == 1 else vol.UNDEFINED
         return self.async_show_form(
             step_id="add_edit_user_email",
             errors=errors,
             data_schema=vol.Schema(
                 {
-                    vol.Required("user"): selector.SelectSelector(
+                    vol.Required("user", default=default_user): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=user_options,
                             custom_value=True,
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         )
                     ),
-                    vol.Required("primary_email"): selector.TextSelector(
-                        selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)
+                    vol.Required(
+                        "primary_email",
+                        default=email_candidates[0] if email_candidates else vol.UNDEFINED,
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=email_candidates,
+                            custom_value=True,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
                     ),
                     vol.Optional("additional_emails", default=[]): selector.SelectSelector(
                         selector.SelectSelectorConfig(
-                            options=[],
+                            options=email_candidates,
                             multiple=True,
                             custom_value=True,
                             mode=selector.SelectSelectorMode.DROPDOWN,
@@ -380,6 +425,7 @@ class OIDCProviderOptionsFlow(config_entries.OptionsFlow):
 
         user_options = await self._user_select_options()
         client_options = self._client_select_options()
+        email_candidates = self._discover_email_candidates()
         return self.async_show_form(
             step_id="manage_client_email",
             errors=errors,
@@ -399,8 +445,12 @@ class OIDCProviderOptionsFlow(config_entries.OptionsFlow):
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         )
                     ),
-                    vol.Optional("email", default=""): selector.TextSelector(
-                        selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)
+                    vol.Optional("email", default=""): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=email_candidates,
+                            custom_value=True,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
                     ),
                 }
             ),

@@ -1719,10 +1719,16 @@ class OIDCTokenView(HomeAssistantView):
                     grant["client_id"],
                 )
                 await _revoke_code_grant(hass, grant)
+            else:
+                _LOGGER.warning(
+                    "Unknown or already-consumed authorization code presented by client %s",
+                    client_id,
+                )
             return web.json_response({"error": "invalid_grant"}, status=400)
 
         # Validate authorization code
         if auth_data["expires_at"] < time.time():
+            _LOGGER.warning("Expired authorization code presented by client %s", client_id)
             return web.json_response({"error": "invalid_grant"}, status=400)
 
         # The code may only be redeemed by the client it was issued to
@@ -1736,6 +1742,12 @@ class OIDCTokenView(HomeAssistantView):
             return web.json_response({"error": "invalid_grant"}, status=400)
 
         if auth_data["redirect_uri"] != redirect_uri:
+            _LOGGER.warning(
+                "redirect_uri mismatch for client %s: expected %s, got %s",
+                client_id,
+                auth_data["redirect_uri"],
+                redirect_uri,
+            )
             return web.json_response({"error": "invalid_grant"}, status=400)
 
         if not auth_data.get("code_challenge") and _is_public_client(
