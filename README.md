@@ -1,5 +1,28 @@
-# OIDC Provider for Home Assistant
+<!-- readme:header-start -->
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <img src="https://opengraph.githubassets.com/1/FaserF/hass-oidc-server" alt="hass-oidc-server Banner" width="100%">
+</p>
+<!-- ha-marketplace:exclude-end -->
 
+# hass-oidc-server
+
+<!-- ha-marketplace:exclude-start -->
+[![CI](https://github.com/FaserF/hass-oidc-server/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/hass-oidc-server/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/FaserF/hass-oidc-server?style=flat-square)](https://github.com/FaserF/hass-oidc-server/releases)
+[![License](https://img.shields.io/github/license/FaserF/hass-oidc-server.svg?style=flat-square)](LICENSE)
+[![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
+<!-- ha-marketplace:exclude-end -->
+
+## 🧭 Quick Links
+
+| | | | |
+| :--- | :--- | :--- | :--- |
+| [📖 Repository](https://github.com/FaserF/hass-oidc-server) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hass-oidc-server/issues) |
+| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+<!-- readme:header-end -->
+
+<!-- readme:custom-start -->
 Let other applications sign people in with their Home Assistant account. This custom integration makes Home Assistant an OAuth 2.1 and OpenID Connect provider, the kind of service behind a "Sign in with Google" button: an application sends you to Home Assistant's own login page, and gets back who you are and, when it needs one, a token to act for you. It is how Claude signs in to an MCP server running in Home Assistant, and it works for self-hosted applications such as Grafana too.
 
 What you can do with it:
@@ -64,7 +87,53 @@ See [The consent screen and Connected applications](https://github.com/ganhammar
 **Updating and removing.** HACS shows updates as they are released. To remove the integration, delete it under Settings > Devices & services, remove it in HACS and restart. Its clients, sessions and signing key stay in Home Assistant's `.storage` folder as the `oidc_provider.*` files until you delete them.
 
 **Help.** Questions and bugs go to the [issue tracker](https://github.com/ganhammar/hass-oidc-server/issues).
+<!-- readme:custom-end -->
 
-## License
+<!-- readme:install-start -->
+<!-- ha-marketplace:exclude-start -->
+## 📦 Installation
 
-[MIT](https://github.com/ganhammar/hass-oidc-server/blob/main/LICENSE)
+### Home Assistant Marketplace (fka HACS) (Recommended)
+
+1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
+2. Search for **hass-oidc-server** (or add `https://github.com/FaserF/hass-oidc-server` as a custom repository).
+3. Download the integration and restart Home Assistant.
+4. Add the integration via **Settings → Devices & Services → Add Integration** (`hass-oidc-server`).
+
+> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
+
+<!-- ha-marketplace:exclude-end -->
+<!-- readme:install-end -->
+
+<!-- readme:support-start -->
+## ❤️ Support This Project
+
+> I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.
+
+<div align="center">
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
+[![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/FaserF)
+
+</div>
+
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
+<!-- readme:support-end -->
+
+<!-- readme:footer-start -->
+## 🤖 Autonomous Agent Commands
+
+Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
+
+- `@faserf-hermes-agent review` — Request an on-demand automated code review.
+- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
+- `@faserf-hermes-agent help` — Display supported commands and capabilities.
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/hass-oidc-server/issues).
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
+<!-- readme:footer-end -->
