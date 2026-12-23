@@ -1,0 +1,177 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "OIDC-Anbieter einrichten",
+        "description": "Richte den OIDC-Anbieter für Home Assistant ein. Damit kann deine Home-Assistant-Instanz als OpenID-Connect-Anbieter für externe Anwendungen dienen. Du kannst dies später über Konfigurieren ändern.",
+        "data": {
+          "allow_client_metadata_documents": "Client-Metadatendokumente erlauben",
+          "allow_dynamic_registration": "Dynamische Client-Registrierung erlauben"
+        },
+        "data_description": {
+          "allow_client_metadata_documents": "Akzeptiert Clients, die sich über eine HTTPS-URL mit ihren Metadaten ausweisen (Client ID Metadata Documents). Claude, Claude Code und andere MCP-Clients melden sich so ohne vorherige Registrierung an. Home Assistant lädt das Dokument beim Anmelden aus dem Internet, und jede Anmeldung erfordert eine Bestätigung.",
+          "allow_dynamic_registration": "Erlaubt Clients die Selbstregistrierung unter /oidc/register (RFC 7591). Nur nötig für Clients ohne Metadatendokumente oder eigene Client-ID. Jeder, der Home Assistant erreichen kann, kann dann einen Client registrieren; jede Anmeldung erfordert eine Bestätigung."
+        }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenzübersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierungsintervall:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich verstehe und akzeptiere diese Datenverarbeitung"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Es ist nur eine einzige Instanz erlaubt.",
+      "already_configured": "Dieser Dienst ist bereits konfiguriert."
+    },
+    "error": {
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Host, Netzwerk oder Verfügbarkeit des Dienstes.",
+      "invalid_auth": "Ungültige Anmeldedaten.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration geprüft..."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "OIDC-Anbieter-Optionen",
+        "description": "Öffne [Clients verwalten]({clients_url}), um Clients zu registrieren, zu bearbeiten oder zu widerrufen. Öffne [Verbundene Anwendungen]({sessions_url}), um Berechtigungen zu ändern oder Anwendungen abzumelden.",
+        "data": {
+          "require_pkce": "PKCE erzwingen",
+          "allow_client_metadata_documents": "Client-Metadatendokumente erlauben",
+          "allow_dynamic_registration": "Dynamische Client-Registrierung erlauben",
+          "email_verified_mapped_users": "Zugeordnete E-Mails als bestätigt markieren",
+          "manage_user_emails": "E-Mail-Zuordnungen konfigurieren"
+        },
+        "data_description": {
+          "require_pkce": "Autorisierungsanfragen müssen eine S256-PKCE-Challenge gemäß OAuth 2.1 enthalten.",
+          "allow_client_metadata_documents": "Akzeptiert Clients mit HTTPS-Metadatendokumenten (Client ID Metadata Documents). Beim Deaktivieren enden deren Sitzungen bei der nächsten Token-Aktualisierung.",
+          "allow_dynamic_registration": "Erlaubt Clients die Selbstregistrierung unter /oidc/register (RFC 7591). Beim Deaktivieren werden keine neuen Registrierungen mehr zugelassen.",
+          "email_verified_mapped_users": "Sendet email_verified=true für E-Mail-Adressen aus der Benutzerzuordnung. Aktiviere dies nur für bestätigte Adressen.",
+          "manage_user_emails": "Öffnet das Menü für Benutzer-E-Mail-Zuordnungen und Client-spezifische Überschreibungen."
+        }
+      },
+      "email_menu": {
+        "title": "Benutzer-E-Mail-Zuordnungen",
+        "description": "{current_mappings}",
+        "menu_options": {
+          "add_edit_user_email": "Benutzer-E-Mails hinzufügen oder aktualisieren",
+          "remove_user_email": "Benutzer-E-Mail-Zuordnung entfernen",
+          "manage_client_email": "Client-spezifische E-Mail setzen oder entfernen",
+          "save_options": "Speichern und schließen"
+        }
+      },
+      "add_edit_user_email": {
+        "title": "Benutzer-E-Mails hinzufügen oder aktualisieren",
+        "description": "Wähle einen Home-Assistant-Benutzer (oder gib einen Benutzernamen/ID ein) und lege die primäre sowie optionale weitere E-Mail-Adressen fest.",
+        "data": {
+          "user": "Home-Assistant-Benutzer",
+          "primary_email": "Primäre E-Mail-Adresse",
+          "additional_emails": "Weitere E-Mail-Adressen"
+        }
+      },
+      "remove_user_email": {
+        "title": "Benutzer-E-Mail-Zuordnung entfernen",
+        "description": "Wähle eine E-Mail-Zuordnung zum Entfernen aus.",
+        "data": {
+          "user": "Zugeordneter Benutzer"
+        }
+      },
+      "manage_client_email": {
+        "title": "Client-spezifische E-Mail-Überschreibung",
+        "description": "Überschreibt die primäre E-Mail-Adresse für einen bestimmten OIDC-Client. Leer lassen, um die Überschreibung zu entfernen.",
+        "data": {
+          "client_id": "OIDC-Client",
+          "user": "Home-Assistant-Benutzer",
+          "email": "E-Mail-Adresse (leer lassen zum Entfernen)"
+        }
+      }
+    },
+    "error": {
+      "invalid_user_email_map": "Gib gültige 'benutzername=email'-Paare oder ein JSON-Objekt mit gültigen E-Mail-Adressen ein.",
+      "invalid_client_email_overrides": "Gib ein gültiges JSON-Objekt ein, das Client-IDs auf Benutzer-E-Mail-Adressen abbildet.",
+      "invalid_email": "Gib eine gültige E-Mail-Adresse ein.",
+      "invalid_user": "Wähle oder gib einen Home-Assistant-Benutzer ein.",
+      "invalid_client": "Wähle oder gib einen OIDC-Client ein."
+    }
+  },
+  "config_panel": {
+    "panel": {
+      "loading_title": "Einen Moment",
+      "loading_text": "Autorisierungsanfrage wird geladen.",
+      "error_title": "Etwas ist schiefgelaufen",
+      "error_hint": "Die Autorisierung konnte nicht abgeschlossen werden. Schließe diese Seite und versuche es in der Anwendung erneut.",
+      "sessions_error_hint": "Deine verbundenen Anwendungen konnten nicht geladen oder geändert werden. Lade die Seite neu, um es erneut zu versuchen.",
+      "request_gone": "Diese Anmeldeanfrage ist nicht mehr gültig. Starte die Anmeldung in der Anwendung erneut.",
+      "client_from_host": "{client} von {host}"
+    },
+    "consent": {
+      "heading": "Zugriff erlauben?",
+      "alert": "Du bist dabei, {client} Zugriff auf deine Home-Assistant-Instanz zu geben.",
+      "redirect": "Wenn du fortfährst, wirst du zu {host} weitergeleitet. Die Anwendung kann Folgendes sehen:",
+      "scope_openid": "Deine Identität bestätigen",
+      "scope_profile": "Deinen Namen",
+      "scope_email": "Deine E-Mail-Adresse",
+      "scope_groups": "Deine Gruppenmitgliedschaften",
+      "loopback": "Du wirst zu einer Anwendung auf deinem eigenen Gerät weitergeleitet. Bestätige nur, wenn du diese Anmeldung selbst gestartet hast.",
+      "approve": "Erlauben",
+      "deny": "Ablehnen",
+      "changed": "Der mögliche Zugriff hat sich nach dem Öffnen dieser Seite geändert. Prüfe deine Auswahl und bestätige erneut.",
+      "approved_title": "Zugriff erlaubt",
+      "denied_title": "Zugriff abgelehnt",
+      "sending_back": "Du wirst zur Anwendung zurückgeleitet."
+    },
+    "access": {
+      "prompt": "Wähle aus, was {app} tun darf.",
+      "choose_in_detail": "Im Detail wählen",
+      "back": "Zurück zu den Stufen",
+      "detail_heading": "Im Detail wählen",
+      "start_from": "Mit einer Stufe starten",
+      "preset_locked": "{level} (nicht verfügbar)",
+      "custom": "Benutzerdefiniert",
+      "custom_summary": "Wie {level}, außer:",
+      "custom_summary_many": "Eigene Auswahl pro Bereich, am nächsten an {level}.",
+      "custom_status": "Benutzerdefiniert: wie {level}, außer {differences}.",
+      "custom_status_many": "Benutzerdefiniert: eigene Auswahl pro Bereich, am nächsten an {level}.",
+      "difference": "{area}: {option}",
+      "last_choice": "Deine letzte Auswahl",
+      "not_available": "Nicht verfügbar",
+      "locked_choice": "Diese Einstellungen entsprechen {level}. {reason}",
+      "fine_print": "Wenn du bestätigst, kehrst du zu {host} zurück.",
+      "fine_print_sees": "{app} sieht außerdem: {information}.",
+      "sees_profile": "Name",
+      "sees_email": "E-Mail-Adresse",
+      "sees_groups": "Gruppenmitgliedschaften",
+      "change_later": "Du kannst jederzeit unter Verbundene Anwendungen ändern, was {app} tun darf, oder die Anwendung abmelden."
+    },
+    "sessions": {
+      "heading": "Verbundene Anwendungen",
+      "intro": "Diese Anwendungen können dein Home-Assistant-Konto nutzen. Wenn du eine abmeldest, erhält sie keinen neuen Zugriff mehr; bestehender Zugriff läuft innerhalb einer Stunde ab.",
+      "empty": "Aktuell sind keine Anwendungen mit deinem Home-Assistant-Konto angemeldet.",
+      "access": "Zugriff: {level}",
+      "meta": "Angemeldet {signed_in}, zuletzt genutzt {last_used}",
+      "never": "nie",
+      "change_access": "Zugriff ändern",
+      "sign_out": "Abmelden"
+    },
+    "change": {
+      "heading": "Zugriff für {client} ändern",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "changed": "Der mögliche Zugriff hat sich geändert. Prüfe deine Auswahl und speichere erneut.",
+      "saved": "Gespeichert. Der neue Zugriff gilt beim nächsten Abruf von {app}; bestehender Zugriff läuft innerhalb einer Stunde ab.",
+      "gone": "{app} ist nicht mehr angemeldet; der Zugriff kann nicht geändert werden.",
+      "current": "Aktueller Zugriff",
+      "current_detail": "Aktueller Zugriff von {app}: {level}",
+      "adjusted": "Den bisherigen Zugriff von {app} kannst du nicht mehr erlauben. {reason}",
+      "saving": "Speichern ändert {changes}; Abbrechen lässt alles unverändert.",
+      "saving_many": "Speichern übernimmt die Auswahl unten; Abbrechen lässt alles unverändert.",
+      "difference": "{area} zu {option}",
+      "cancel_keeps": "Abbrechen behält den bisherigen Zugriff von {app}."
+    }
+  }
+}
