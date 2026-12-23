@@ -468,13 +468,14 @@ def _change_details(access):
 def test_saving_a_change_of_access(stand_in):
     details = _change_details(_change_model(stand_in, current=CUSTOM))
 
-    result = _run_panel(
-        CHANGE
-        + """
+    body = """
         panel._access.choosePreset('control');
         await panel._onSave();
         return { requests, shown };
-        """,
+        """
+    script = CHANGE + body
+    result = _run_panel(
+        script,
         session=SESSION,
         answers=[details, {"access": {}}],
     )
@@ -486,10 +487,8 @@ def test_saving_a_change_of_access(stand_in):
     opened, listed = result["shown"]
     assert (opened["view"], opened["rows"], opened["selected"]) == ("simple", CUSTOM, "_custom")
     # The heading names the application being changed, as the list does
-    assert (
-        "Change access for <bdi>App $&amp;</bdi> from <bdi>app.example.com</bdi>"
-        in (opened["heading"])
-    )
+    expected_heading = "Change access for <bdi>App $&amp;</bdi> from <bdi>app.example.com</bdi>"
+    assert expected_heading in opened["heading"]
     # Back on the list, which says when the change takes effect
     assert listed == {
         "tab": "sessions",
@@ -506,14 +505,15 @@ def test_a_refused_change_shows_the_choice_again_from_the_current_access(stand_i
     ceiling = {"groups": {"lights": {"max": "read", "reason": "Limited."}}, "reason": "No."}
     now = _change_details(_change_model(stand_in, ceiling, current=CUSTOM))
 
-    result = _run_panel(
-        CHANGE
-        + """
+    body = """
         panel._access.view = 'detailed';
         panel._access.chooseOption('lights', 'full');
         await panel._onSave();
         return { requests, shown, busy: panel._busy, changing: panel._changing.session_id };
-        """,
+        """
+    script = CHANGE + body
+    result = _run_panel(
+        script,
         session=SESSION,
         answers=[before, {"status": 400}, now],
     )
@@ -554,16 +554,17 @@ def test_a_locked_choice_is_not_saved_and_cancel_saves_nothing(stand_in):
     locked = {"locked_presets": ["admin"], "reason": "Not for you."}
     details = _change_details(_change_model(stand_in, locked, current=CUSTOM))
 
-    result = _run_panel(
-        CHANGE
-        + """
+    body = """
         for (const [group, option] of Object.entries(admin)) {
           panel._access.chooseOption(group, option);
         }
         await panel._onSave();
         await panel._leaveChange();
         return { requests, shown };
-        """,
+        """
+    script = CHANGE + body
+    result = _run_panel(
+        script,
         session=SESSION,
         answers=[details],
         admin=ADMIN,
@@ -1087,9 +1088,7 @@ def test_without_what_the_session_has_nothing_is_marked_or_said(stand_in):
 def test_a_refused_change_is_shown_again_with_the_notice(stand_in):
     details = _change_details(_granted_model(stand_in, FILES_READ, granted=ADMIN))
 
-    result = _run_panel(
-        RENDER
-        + """
+    body = """
         panel._tab = 'sessions';
         panel._fetchJson = async () => {
           const answer = answers.shift();
@@ -1102,7 +1101,10 @@ def test_a_refused_change_is_shown_again_with_the_notice(stand_in):
         panel._access.choosePreset('configure');
         await panel._onSave();
         return { views, selected: panel._access.selected };
-        """,
+        """
+    script = RENDER + body
+    result = _run_panel(
+        script,
         session=SESSION,
         answers=[details, {"status": 400}, details],
     )

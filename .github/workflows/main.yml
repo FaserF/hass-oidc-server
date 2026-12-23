@@ -100,7 +100,7 @@ jobs:
       run: |
         python -m venv .venv
         .venv/bin/pip install "pytest-homeassistant-custom-component==${{ matrix.ha-test-helper }}"
-        if [ -n "$EXTRA_DEPS" ]; then .venv/bin/pip install $EXTRA_DEPS; fi
+        if [ -n "$EXTRA_DEPS" ]; then .venv/bin/pip install "$EXTRA_DEPS"; fi
       env:
         EXTRA_DEPS: ${{ matrix.extra-deps }}
 
