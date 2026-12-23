@@ -55,14 +55,14 @@ Availability and the ceiling are functions rather than part of the description b
 ```python
 {
     "resource": ["/api/mcp", "/api/mcp_http"],  # where you answer: paths or URLs
-    "name": "MCP Server",                       # your resource's name
+    "name": "MCP Server",  # your resource's name
     "prompt": "Choose what {app} can do in Home Assistant.",  # optional
     "detail_intro": "For each area, choose None, Read or Full.",  # optional
-    "scopes": {...},          # every scope you understand
-    "presets": [...],         # the levels, lowest first
-    "default_preset": "read", # optional: preselected the first time
+    "scopes": {...},  # every scope you understand
+    "presets": [...],  # the levels, lowest first
+    "default_preset": "read",  # optional: preselected the first time
     "existing_sessions_preset": "admin",  # optional: what sessions from before get
-    "sections": [...],        # the areas, in groups with a heading
+    "sections": [...],  # the areas, in groups with a heading
 }
 ```
 
@@ -395,7 +395,10 @@ DESCRIPTION: dict[str, Any] = {
     "scopes": {
         "mcp:read": {"title": "Look only", "description": "Every area at Read, files at None."},
         "mcp:control": {"title": "Control devices", "description": "Look only, and actions."},
-        "mcp:configure": {"title": "Edit the setup", "description": "Control, and changing the setup."},
+        "mcp:configure": {
+            "title": "Edit the setup",
+            "description": "Control, and changing the setup.",
+        },
         "mcp:admin": {"title": "Administer", "description": "Every area at its highest."},
         **{
             scope: {"title": scope, "description": f"Grants {scope}."}
@@ -409,14 +412,26 @@ DESCRIPTION: dict[str, Any] = {
             "id": "read",
             "title": "Look only",
             "description": "See devices, history and settings, without changing anything.",
-            "options": {"entities": "read", "cameras": "read", "dashboards": "read", "templates": "read", "files": "none"},
+            "options": {
+                "entities": "read",
+                "cameras": "read",
+                "dashboards": "read",
+                "templates": "read",
+                "files": "none",
+            },
             "scopes": ["mcp:read"],
         },
         {
             "id": "control",
             "title": "Control devices",
             "description": "Also turn things on and off, perform actions and manage calendar events.",
-            "options": {"entities": "full", "cameras": "read", "dashboards": "read", "templates": "read", "files": "none"},
+            "options": {
+                "entities": "full",
+                "cameras": "read",
+                "dashboards": "read",
+                "templates": "read",
+                "files": "none",
+            },
             "scopes": ["mcp:control"],
             "notes": [ACTIONS_NOTE],
         },
@@ -425,7 +440,13 @@ DESCRIPTION: dict[str, Any] = {
             "title": "Edit the setup",
             "description": "Also change automations, scripts, scenes, dashboards and helpers, "
             "and organize or remove devices and entities.",
-            "options": {"entities": "full", "cameras": "read", "dashboards": "full", "templates": "read", "files": "none"},
+            "options": {
+                "entities": "full",
+                "cameras": "read",
+                "dashboards": "full",
+                "templates": "read",
+                "files": "none",
+            },
             "scopes": ["mcp:configure"],
             "notes": [ACTIONS_NOTE],
         },
@@ -434,7 +455,13 @@ DESCRIPTION: dict[str, Any] = {
             "title": "Administer",
             "description": "Also add and remove integrations, change configuration files and "
             "AppDaemon apps, and restart Home Assistant.",
-            "options": {"entities": "full", "cameras": "read", "dashboards": "full", "templates": "read", "files": "full"},
+            "options": {
+                "entities": "full",
+                "cameras": "read",
+                "dashboards": "full",
+                "templates": "read",
+                "files": "full",
+            },
             "scopes": ["mcp:admin"],
         },
     ],
@@ -483,13 +510,18 @@ async def async_get_availability(hass: HomeAssistant, language: str) -> dict[str
     return {"files": "Turned off in the MCP Server integration's options."}
 
 
-async def async_get_ceiling(hass: HomeAssistant, user: User, language: str) -> dict[str, Any] | None:
+async def async_get_ceiling(
+    hass: HomeAssistant, user: User, language: str
+) -> dict[str, Any] | None:
     """Say the most this user may grant."""
     if user.is_admin:
         return None
     return {
         "groups": {
-            "files": {"max": "none", "reason": "An administrator has limited this for your account."},
+            "files": {
+                "max": "none",
+                "reason": "An administrator has limited this for your account.",
+            },
         },
         "reason": "Not available for your account. An administrator has limited what you can allow.",
     }

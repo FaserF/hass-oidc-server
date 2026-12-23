@@ -469,7 +469,8 @@ def test_saving_a_change_of_access(stand_in):
     details = _change_details(_change_model(stand_in, current=CUSTOM))
 
     result = _run_panel(
-        CHANGE + """
+        CHANGE
+        + """
         panel._access.choosePreset('control');
         await panel._onSave();
         return { requests, shown };
@@ -485,8 +486,9 @@ def test_saving_a_change_of_access(stand_in):
     opened, listed = result["shown"]
     assert (opened["view"], opened["rows"], opened["selected"]) == ("simple", CUSTOM, "_custom")
     # The heading names the application being changed, as the list does
-    assert "Change access for <bdi>App $&amp;</bdi> from <bdi>app.example.com</bdi>" in (
-        opened["heading"]
+    assert (
+        "Change access for <bdi>App $&amp;</bdi> from <bdi>app.example.com</bdi>"
+        in (opened["heading"])
     )
     # Back on the list, which says when the change takes effect
     assert listed == {
@@ -505,7 +507,8 @@ def test_a_refused_change_shows_the_choice_again_from_the_current_access(stand_i
     now = _change_details(_change_model(stand_in, ceiling, current=CUSTOM))
 
     result = _run_panel(
-        CHANGE + """
+        CHANGE
+        + """
         panel._access.view = 'detailed';
         panel._access.chooseOption('lights', 'full');
         await panel._onSave();
@@ -520,8 +523,7 @@ def test_a_refused_change_shows_the_choice_again_from_the_current_access(stand_i
     assert again["view"] == "detailed"
     assert again["rows"] == CUSTOM
     assert again["notice"] == (
-        "The access you can allow changed after this page opened. "
-        "Check your choice and save again."
+        "The access you can allow changed after this page opened. Check your choice and save again."
     )
     assert (result["busy"], result["changing"]) == (False, "sid")
 
@@ -553,7 +555,8 @@ def test_a_locked_choice_is_not_saved_and_cancel_saves_nothing(stand_in):
     details = _change_details(_change_model(stand_in, locked, current=CUSTOM))
 
     result = _run_panel(
-        CHANGE + """
+        CHANGE
+        + """
         for (const [group, option] of Object.entries(admin)) {
           panel._access.chooseOption(group, option);
         }
@@ -1085,7 +1088,8 @@ def test_a_refused_change_is_shown_again_with_the_notice(stand_in):
     details = _change_details(_granted_model(stand_in, FILES_READ, granted=ADMIN))
 
     result = _run_panel(
-        RENDER + """
+        RENDER
+        + """
         panel._tab = 'sessions';
         panel._fetchJson = async () => {
           const answer = answers.shift();

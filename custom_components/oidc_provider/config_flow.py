@@ -120,9 +120,7 @@ class OIDCProviderOptionsFlow(config_entries.OptionsFlow):
                         break
             display = str(getattr(user, "name", "") or uid).strip()
             label = (
-                f"{display} ({uname})"
-                if uname and uname.lower() != display.lower()
-                else display
+                f"{display} ({uname})" if uname and uname.lower() != display.lower() else display
             )
             options.append({"value": uid, "label": label})
         options.sort(key=lambda opt: opt["label"].lower())
@@ -144,11 +142,7 @@ class OIDCProviderOptionsFlow(config_entries.OptionsFlow):
         options = [
             {
                 "value": str(cid),
-                "label": (
-                    f"{name} ({str(cid)[:8]})"
-                    if name_counts.get(name, 0) > 1
-                    else name
-                ),
+                "label": (f"{name} ({str(cid)[:8]})" if name_counts.get(name, 0) > 1 else name),
             }
             for cid, client in clients.items()
             if isinstance(client, dict)

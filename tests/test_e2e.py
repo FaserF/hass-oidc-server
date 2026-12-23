@@ -419,8 +419,9 @@ async def test_id_token_is_not_accepted_as_access_token(
     client = await hass_client()
     registration, body = await _issue_tokens(client)
     id_token = body["id_token"]
-    assert jwt.decode(id_token, options={"verify_signature": False})["aud"] == (
-        registration["client_id"]
+    assert (
+        jwt.decode(id_token, options={"verify_signature": False})["aud"]
+        == (registration["client_id"])
     )
 
     assert validate_access_token(hass, id_token, ISSUER_BASE) is None
