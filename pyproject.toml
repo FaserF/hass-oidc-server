@@ -31,17 +31,10 @@ line-length = 100
 target-version = ['py313']
 include = '\.pyi?$'
 extend-exclude = '''
-/(
-  # directories
-  \.eggs
-  | \.git
-  | \.hg
-  | \.mypy_cache
-  | \.tox
-  | \.venv
-  | build
-  | dist
-)/
+(
+  /(\.eggs|\.git|\.hg|\.mypy_cache|\.tox|\.venv|build|dist)/
+  | config_flow_base\.py$
+)
 '''
 
 [tool.ruff]
