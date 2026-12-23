@@ -215,7 +215,10 @@ class OIDCProviderOptionsFlow(config_entries.OptionsFlow):
             pass
         try:
             overrides = _parse_client_email_overrides(
-                self._working_options.get(CONF_CLIENT_EMAIL_OVERRIDES, DEFAULT_CLIENT_EMAIL_OVERRIDES)
+                self._working_options.get(
+                    CONF_CLIENT_EMAIL_OVERRIDES,
+                    DEFAULT_CLIENT_EMAIL_OVERRIDES,
+                )
             )
             for per_user in overrides.values():
                 candidates.extend(per_user.values())
