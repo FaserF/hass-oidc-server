@@ -114,9 +114,7 @@ PRIVACY_TRANSLATIONS: dict[str, dict[str, Any]] = {
         },
         "error": {
             "privacy_required": "Please confirm the data processing notice to continue.",
-            "cannot_connect": (
-                "Failed to connect. Please check host, network, or service availability."
-            ),
+            "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
             "invalid_auth": "Invalid authentication credentials.",
             "unknown": "Unexpected error occurred.",
         },
@@ -136,9 +134,7 @@ PRIVACY_TRANSLATIONS: dict[str, dict[str, Any]] = {
                     "- **Lokale Speicherung:** {storage}"
                 ),
                 "data": {
-                    "privacy_accepted": (
-                        "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
-                    ),
+                    "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
                 },
             }
         },
@@ -187,7 +183,7 @@ def read_local_api_token(token_filename: str = ".api_token") -> str:
 
 
 def normalize_hassio_discovery(discovery_info: Any) -> dict[str, Any]:
-    """Normalize Hass.io Supervisor discovery info across HA versions."""
+    """Normalize Hass.io Supervisor discovery info across HA versions (dict or HassioServiceInfo)."""
     config = getattr(discovery_info, "config", None)
     if config is None and isinstance(discovery_info, dict):
         config = discovery_info.get("config", discovery_info)
@@ -748,7 +744,7 @@ class BaseOptionsFlow(ProgressFlowMixin, config_entries.OptionsFlow):
         include_pruning: bool = False,
         default_ttl_hours: float = 24.0,
     ) -> dict[Any, Any]:
-        """Return reusable OptionsFlow schema fields for hygiene and stale entity pruning."""
+        """Return reusable OptionsFlow schema fields for attribute hygiene & stale entity pruning."""
         fields: dict[Any, Any] = {
             vol.Optional(
                 "keep_empty_attributes",
