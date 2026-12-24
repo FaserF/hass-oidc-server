@@ -197,11 +197,11 @@ export abstract class HaPanelBase extends LitElement {
       window.addEventListener("location-changed", this._onLocationChanged);
       window.addEventListener("popstate", this._onLocationChanged);
     }
-    this._resilience = new HaPanelResilienceController(meta.domain ?? "panel", (state) => {
+    this._resilience = new HaPanelResilienceController(meta.domain ?? "panel", (state: any) => {
       this._resilienceState = state;
       this.classList.toggle("faserf-low-perf", state.lowPerf);
     });
-    this._resilience.start((state) => {
+    this._resilience.start((state: any) => {
       this._resilienceState = state;
       this.classList.toggle("faserf-low-perf", state.lowPerf);
     });
