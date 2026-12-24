@@ -1,6 +1,9 @@
-import { css, html, nothing, type TemplateResult } from "lit";
-import { haMarkdownStyles, renderRichMarkdown } from "./markdown";
+import { html, nothing, type TemplateResult } from "lit";
+import { haChatStyles, smartScrollToBottom, syncChatUrlParam } from "./chat-styles";
+import { renderRichMarkdown } from "./markdown";
 import { renderEmptyState, renderStatusPill } from "./primitives";
+
+export { haChatStyles, smartScrollToBottom, syncChatUrlParam };
 
 export interface HaChatStep {
   title: string;
@@ -40,138 +43,192 @@ export interface HaChatComposerOptions {
   onToggleVoice?: () => void;
   onInput: (val: string) => void;
   onSend: () => void;
+  onCancel?: () => void;
+  cancelling?: boolean;
   onQuickReply?: (choice: string) => void;
+  toolbar?: TemplateResult;
 }
 
-export const haChatStyles = [
-  haMarkdownStyles,
-  css`
-    .ha-chat-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .ha-chat-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 58vh;
-      overflow-y: auto;
-      padding: 4px 2px;
-    }
-    .ha-chat-msg {
-      max-width: min(88%, 680px);
-      padding: 11px 14px;
-      border-radius: 16px;
-      border: 1px solid var(--ha-ui-glass-border);
-      background: var(--ha-ui-glass-bg);
-      backdrop-filter: var(--ha-ui-glass-blur);
-      -webkit-backdrop-filter: var(--ha-ui-glass-blur);
-      animation: ha-tab-enter 220ms var(--ha-ui-spring) both;
-    }
-    .ha-chat-msg.user {
-      align-self: flex-end;
-      background: color-mix(in srgb, var(--accent) 18%, var(--ha-ui-glass-elevated));
-      border-color: color-mix(in srgb, var(--accent) 34%, var(--ha-ui-glass-border));
-      border-bottom-right-radius: 5px;
-    }
-    .ha-chat-msg.assistant {
-      align-self: flex-start;
-      border-bottom-left-radius: 5px;
-    }
-    .ha-chat-msg.system {
-      align-self: center;
-      max-width: 100%;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .ha-chat-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-    .ha-chat-time {
-      font-size: 0.68rem;
-      color: var(--muted);
-      text-align: right;
-      margin-top: 5px;
-      opacity: 0.78;
-    }
-    .ha-steps-card,
-    .ha-tool-group {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--ha-ui-glass-border);
-      font-size: 0.8rem;
-    }
-    .ha-step-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 3px 0;
-    }
-    .ha-diff-block {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--ha-ui-glass-border);
-      font-family: var(--paper-font-code_-_font-family, ui-monospace, monospace);
-      font-size: 0.76rem;
-      white-space: pre-wrap;
-      overflow-x: auto;
-    }
-    .ha-quick-replies {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .ha-chat-composer {
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-      padding: 8px;
-      border-radius: 16px;
-      background: var(--ha-ui-glass-elevated);
-      border: 1px solid var(--ha-ui-glass-border);
-      backdrop-filter: var(--ha-ui-glass-blur);
-      -webkit-backdrop-filter: var(--ha-ui-glass-blur);
-    }
-    .ha-chat-input {
-      flex: 1 1 auto;
-      min-height: 40px;
-      max-height: 150px;
-      resize: vertical;
-      border: none;
-      background: transparent;
-      color: var(--primary-text-color);
-      font: inherit;
-      font-size: 0.88rem;
-      padding: 6px 8px;
-      outline: none;
-    }
-  `,
-];
+export interface HaChatSessionItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  meta?: string;
+  badge?: string;
+  unread?: number;
+  pinned?: boolean;
+  /** Optional grouping key (project/workspace for AI agents, folder/label for WhatsApp). */
+  group?: string;
+  /** Optional message/step count for display or empty-chat filtering. */
+  stepCount?: number;
+  /** True when the session is archived/read-only (no live actions). */
+  readOnly?: boolean;
+  /** Optional origin tag (e.g. "cli", "acp", "whatsapp"). */
+  source?: string;
+  /** Optional short initials for avatar rendering (shared with WhatsApp parity). */
+  avatarText?: string;
+  /** Optional presence dot for WhatsApp contacts / live sessions. */
+  online?: boolean;
+}
 
-/** Render a glassmorphic chat/timeline feed (Markdown, Steps, Tool Groups, Quick Replies). */
+export interface HaChatMasterDetailOptions {
+  sessions: ReadonlyArray<HaChatSessionItem>;
+  activeSessionId: string;
+  messages: ReadonlyArray<HaChatMessage>;
+  composer: HaChatComposerOptions;
+  sidebarTitle?: string;
+  searchValue?: string;
+  searchPlaceholder?: string;
+  searchMeta?: string;
+  sidebarFilters?: TemplateResult;
+  groupByProject?: boolean;
+  collapsedGroups?: ReadonlySet<string> | ReadonlyArray<string>;
+  onToggleGroup?: (group: string) => void;
+  showAvatar?: boolean;
+  onSearch?: (value: string) => void;
+  onSelectSession: (id: string) => void;
+  onNewSession?: () => void;
+  onPinSession?: (id: string, nextPinned: boolean) => void;
+  onRenameSession?: (id: string, currentTitle: string) => void;
+  onDeleteSession?: (id: string) => void;
+  headerTitle?: string;
+  headerSubtitle?: string;
+  headerActions?: TemplateResult;
+  readOnlyBanner?: TemplateResult | string;
+  emptyTitle?: string;
+  emptySubtitle?: string;
+  loading?: boolean;
+  loadingHistory?: boolean;
+  hasMoreHistory?: boolean;
+  onLoadOlder?: () => void;
+  onQuickReply?: (choice: string) => void;
+  urlParamKey?: string;
+  mobileShowDetail?: boolean;
+  onMobileBack?: () => void;
+}
+
+function isGroupCollapsed(
+  collapsed: ReadonlySet<string> | ReadonlyArray<string> | undefined,
+  group: string,
+): boolean {
+  if (!collapsed) return false;
+  return collapsed instanceof Set ? collapsed.has(group) : (collapsed as ReadonlyArray<string>).includes(group);
+}
+
+function initialsOf(title: string): string {
+  const parts = title.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+}
+
+function renderSessionRow(
+  s: HaChatSessionItem,
+  opts: HaChatMasterDetailOptions,
+  handleSelect: (id: string) => void,
+): TemplateResult {
+  const hasActions =
+    !s.readOnly && Boolean(opts.onPinSession || opts.onRenameSession || opts.onDeleteSession);
+  return html`
+    <div class="ha-chat-session-wrap ${s.id === opts.activeSessionId ? "active" : ""}">
+      <button
+        type="button"
+        class="ha-chat-session-item"
+        @click=${() => handleSelect(s.id)}
+      >
+        ${opts.showAvatar
+          ? html`
+              <span class="ha-chat-avatar" aria-hidden="true">
+                ${s.avatarText || initialsOf(s.title)}
+                ${s.online ? html`<span class="ha-chat-avatar-dot"></span>` : nothing}
+              </span>
+            `
+          : nothing}
+        <span class="ha-chat-session-content">
+          <span class="ha-chat-session-row">
+            <span class="ha-chat-session-title" title=${s.title}>
+              ${s.pinned ? "📌 " : ""}${s.title}
+            </span>
+            ${s.meta ? html`<span style="font-size:0.68rem;color:var(--muted);flex-shrink:0">${s.meta}</span>` : nothing}
+          </span>
+          <span class="ha-chat-session-row">
+            <span class="ha-chat-session-sub">${s.subtitle ?? ""}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0">
+              ${s.badge ? renderStatusPill(s.badge, "accent") : nothing}
+              ${s.readOnly ? renderStatusPill("RO", "neutral") : nothing}
+              ${s.unread && s.unread > 0 ? renderStatusPill(String(s.unread), "pos") : nothing}
+            </span>
+          </span>
+        </span>
+      </button>
+      ${hasActions
+        ? html`
+            <div class="ha-chat-session-actions" @click=${(e: Event) => e.stopPropagation()}>
+              ${opts.onPinSession
+                ? html`
+                    <button
+                      type="button"
+                      class="ha-chat-mini-btn"
+                      title=${s.pinned ? "Unpin" : "Pin"}
+                      aria-label=${s.pinned ? "Unpin chat" : "Pin chat"}
+                      @click=${() => opts.onPinSession?.(s.id, !s.pinned)}
+                    >📌</button>
+                  `
+                : nothing}
+              ${opts.onRenameSession
+                ? html`
+                    <button
+                      type="button"
+                      class="ha-chat-mini-btn"
+                      title="Rename"
+                      aria-label="Rename chat"
+                      @click=${() => opts.onRenameSession?.(s.id, s.title)}
+                    >✎</button>
+                  `
+                : nothing}
+              ${opts.onDeleteSession
+                ? html`
+                    <button
+                      type="button"
+                      class="ha-chat-mini-btn danger"
+                      title="Delete"
+                      aria-label="Delete chat"
+                      @click=${() => opts.onDeleteSession?.(s.id)}
+                    >🗑</button>
+                  `
+                : nothing}
+            </div>
+          `
+        : nothing}
+    </div>
+  `;
+}
+
+/** Render a glassmorphic chat/timeline feed (Markdown, Reasoning, Steps, Tool Groups, Streaming Cursor). */
 export function renderChatThread(
   messages: ReadonlyArray<HaChatMessage>,
   emptyTitle = "No messages yet",
   emptySubtitle = "Send a message or prompt to start.",
   onQuickReply?: (choice: string) => void,
+  opts?: { loading?: boolean; hasMore?: boolean; onLoadOlder?: () => void },
 ): TemplateResult {
+  if (opts?.loading && !messages.length) {
+    return renderEmptyState({ title: "Loading conversation…", subtitle: "Fetching message history." });
+  }
   if (!messages.length) {
     return renderEmptyState({ title: emptyTitle, subtitle: emptySubtitle });
   }
   return html`
     <div class="ha-chat-feed" role="log" aria-live="polite">
+      ${opts?.hasMore && opts?.onLoadOlder
+        ? html`
+            <div style="display:flex;justify-content:center;padding:4px 0">
+              <button type="button" class="ha-ui-btn" style="padding:4px 12px;font-size:0.74rem" @click=${opts.onLoadOlder}>
+                Load older messages
+              </button>
+            </div>
+          `
+        : nothing}
       ${messages.map((m) => {
         const doneSteps = (m.steps ?? []).filter((s) => s.status === "done").length;
         return html`
@@ -202,7 +259,9 @@ export function renderChatThread(
                   </details>
                 `
               : nothing}
-            ${m.role === "assistant" ? renderRichMarkdown(m.text) : html`<div style="white-space:pre-wrap;word-break:break-word;font-size:0.88rem;line-height:1.48">${m.text}</div>`}
+            ${m.role === "assistant"
+              ? html`${renderRichMarkdown(m.text)}${m.status === "streaming" ? html`<span class="ha-stream-cursor" aria-hidden="true"></span>` : nothing}`
+              : html`<div style="white-space:pre-wrap;word-break:break-word;font-size:0.88rem;line-height:1.48">${m.text}</div>`}
             ${m.steps?.length
               ? html`
                   <div class="ha-steps-card">
@@ -259,7 +318,131 @@ export function renderChatThread(
   `;
 }
 
-/** Render a pill-styled chat prompt composer with Enter-to-send & optional voice toggle. */
+/** Shared WhatsApp- & Agent-parity 2-column responsive master/detail chat workspace. */
+export function renderChatMasterDetail(opts: HaChatMasterDetailOptions): TemplateResult {
+  const showDetail = opts.mobileShowDetail ?? Boolean(opts.activeSessionId);
+  const handleSelect = (id: string) => {
+    if (opts.urlParamKey) syncChatUrlParam(opts.urlParamKey, id);
+    opts.onSelectSession(id);
+  };
+
+  let sessionListContent: TemplateResult;
+  if (!opts.sessions.length) {
+    sessionListContent = renderEmptyState({
+      title: opts.loading ? "Loading chats..." : "No chats found",
+      subtitle: opts.loading ? "Fetching conversations..." : "Start a new chat or adjust filters.",
+    });
+  } else if (opts.groupByProject) {
+    const groups = new Map<string, HaChatSessionItem[]>();
+    for (const s of opts.sessions) {
+      const g = s.group || "General";
+      const list = groups.get(g) ?? [];
+      list.push(s);
+      groups.set(g, list);
+    }
+    sessionListContent = html`
+      ${Array.from(groups.entries()).map(([groupName, items]) => {
+        const collapsed = isGroupCollapsed(opts.collapsedGroups, groupName);
+        return html`
+          <div class="ha-chat-group">
+            <button
+              type="button"
+              class="ha-chat-group-head"
+              aria-expanded=${!collapsed}
+              @click=${() => opts.onToggleGroup?.(groupName)}
+            >
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                ${collapsed ? "▸" : "▾"} ${groupName}
+              </span>
+              <span>${items.length}</span>
+            </button>
+            ${collapsed
+              ? nothing
+              : html`<div class="ha-chat-group-body">${items.map((s) => renderSessionRow(s, opts, handleSelect))}</div>`}
+          </div>
+        `;
+      })}
+    `;
+  } else {
+    sessionListContent = html`${opts.sessions.map((s) => renderSessionRow(s, opts, handleSelect))}`;
+  }
+
+  return html`
+    <div class="ha-chat-master-detail ${showDetail ? "show-detail" : ""}">
+      <aside class="ha-chat-sidebar" aria-label=${opts.sidebarTitle ?? "Conversations"}>
+        <div class="ha-chat-sidebar-head">
+          <strong style="font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${opts.sidebarTitle ?? "Chats"}</strong>
+          ${opts.onNewSession
+            ? html`<button type="button" class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem;flex-shrink:0" @click=${opts.onNewSession}>+ New</button>`
+            : nothing}
+        </div>
+        ${opts.onSearch || opts.sidebarFilters
+          ? html`
+              <div class="ha-chat-sidebar-search">
+                ${opts.onSearch
+                  ? html`
+                      <input
+                        type="search"
+                        .value=${opts.searchValue ?? ""}
+                        placeholder=${opts.searchPlaceholder ?? "Search chats..."}
+                        @input=${(e: Event) => opts.onSearch?.((e.target as HTMLInputElement).value)}
+                      />
+                    `
+                  : nothing}
+                ${opts.sidebarFilters || opts.searchMeta
+                  ? html`
+                      <div class="ha-chat-sidebar-filters">
+                        <div>${opts.sidebarFilters ?? nothing}</div>
+                        ${opts.searchMeta ? html`<span>${opts.searchMeta}</span>` : nothing}
+                      </div>
+                    `
+                  : nothing}
+              </div>
+            `
+          : nothing}
+        <div class="ha-chat-session-list">${sessionListContent}</div>
+      </aside>
+      <section class="ha-chat-detail">
+        <div class="ha-chat-detail-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 180px">
+            ${opts.onMobileBack
+              ? html`<button type="button" class="ha-ui-btn ha-chat-back-btn" style="padding:4px 8px;font-size:0.78rem" @click=${opts.onMobileBack}>←</button>`
+              : nothing}
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:0.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${opts.headerTitle ?? "Select a chat"}</div>
+              ${opts.headerSubtitle
+                ? html`<div style="font-size:0.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${opts.headerSubtitle}</div>`
+                : nothing}
+            </div>
+          </div>
+          ${opts.headerActions ? html`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${opts.headerActions}</div>` : nothing}
+        </div>
+        ${opts.readOnlyBanner
+          ? html`<div class="ha-chat-readonly-bar">${opts.readOnlyBanner}</div>`
+          : nothing}
+        <div class="ha-chat-detail-body">
+          ${renderChatThread(
+            opts.messages,
+            opts.emptyTitle ?? "No messages yet",
+            opts.emptySubtitle ?? "Send a message or prompt to start.",
+            opts.onQuickReply,
+            {
+              loading: opts.loadingHistory,
+              hasMore: opts.hasMoreHistory,
+              onLoadOlder: opts.onLoadOlder,
+            },
+          )}
+        </div>
+        <div class="ha-chat-detail-foot">
+          ${opts.composer.toolbar ? html`<div class="ha-chat-toolbar">${opts.composer.toolbar}</div>` : nothing}
+          ${renderChatComposer(opts.composer)}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+/** Render a pill-styled chat prompt composer with Enter-to-send, optional voice toggle, and streaming Cancel. */
 export function renderChatComposer(opts: HaChatComposerOptions): TemplateResult {
   return html`
     <div class="ha-chat-composer">
@@ -282,7 +465,7 @@ export function renderChatComposer(opts: HaChatComposerOptions): TemplateResult 
         class="ha-chat-input"
         rows="1"
         .value=${opts.value}
-        ?disabled=${Boolean(opts.disabled || opts.sending)}
+        ?disabled=${Boolean(opts.disabled)}
         placeholder=${opts.placeholder ?? "Type a message..."}
         @input=${(e: Event) => opts.onInput((e.target as HTMLTextAreaElement).value)}
         @keydown=${(e: KeyboardEvent) => {
@@ -292,13 +475,17 @@ export function renderChatComposer(opts: HaChatComposerOptions): TemplateResult 
           }
         }}
       ></textarea>
-      <button
-        class="ha-ui-btn primary"
-        ?disabled=${Boolean(opts.disabled || opts.sending || !opts.value.trim())}
-        @click=${opts.onSend}
-      >
-        ${opts.sending ? "..." : opts.sendLabel ?? "Send"}
-      </button>
+      ${opts.sending && opts.onCancel
+        ? html`
+            <button type="button" class="ha-ui-btn" style="color:var(--neg)" ?disabled=${Boolean(opts.cancelling)} @click=${opts.onCancel}>
+              ${opts.cancelling ? "Stopping…" : "Stop"}
+            </button>
+          `
+        : html`
+            <button type="button" class="ha-ui-btn primary" ?disabled=${Boolean(opts.disabled || opts.sending || !opts.value.trim())} @click=${opts.onSend}>
+              ${opts.sending ? "..." : opts.sendLabel ?? "Send"}
+            </button>
+          `}
     </div>
   `;
 }
