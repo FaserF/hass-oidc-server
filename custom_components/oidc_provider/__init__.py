@@ -47,6 +47,7 @@ from .http import (
     remove_client,
     setup_http_endpoints,
 )
+from .pii_migration import async_sanitize_entry_and_registry
 from .resources import async_setup_resources
 
 _LOGGER = logging.getLogger(__name__)
@@ -200,6 +201,7 @@ def _apply_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up OIDC Provider from a config entry."""
+    await async_sanitize_entry_and_registry(hass, entry, "OIDC Provider")
     hass.data.setdefault(DOMAIN, {})
 
     # Initialize storage
