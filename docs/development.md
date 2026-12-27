@@ -42,3 +42,5 @@ poetry run ruff check custom_components/ tests/
 The README is a landing page, and everything else is under `docs/`. HACS shows the README outside the repository, where relative links break, so the README links to the pages by full URL (`https://github.com/ganhammar/hass-oidc-server/blob/main/docs/...`). Pages under `docs/` link to each other relatively.
 
 A new option, action or endpoint needs its row in the docs: the option in the table on [Configuration](configuration.md#options-at-a-glance), the action in the table on [Managing clients](clients.md#actions), and the endpoint, or a field of the discovery documents, in the tables on the [Reference](reference.md). `tests/test_docs.py` fails when one is missing, when a link or anchor between the README and the pages leads nowhere, and when the README links to a page other than by full URL.
+
+Design mockups and notes for the consent screen live in [mockups/consent-access/NOTES.md](mockups/consent-access/NOTES.md).

@@ -32,14 +32,14 @@ What you can do with it:
 - Choose what an application may do in Home Assistant when it asks, such as look only, if the integration it connects to describes its access.
 - See every application signed in with your account, change what it may do, and sign it out.
 
-## Why this one
+## ✨ Why this one
 
 - **The accounts you already have, and nothing else to run.** People sign in on Home Assistant's own login page, two-factor authentication included. A separate identity provider such as Authentik or Keycloak is another service to run, with accounts of its own. Other OpenID Connect integrations for Home Assistant, such as hass-oidc-auth, work the other way round: they let you sign in to Home Assistant with an outside provider.
 - **Standard OpenID Connect.** Home Assistant's built-in sign-in for applications is OAuth without OpenID Connect: no ID tokens, no user info, no published signing keys, and tokens that only Home Assistant can check, carrying every right of the user. This provider adds all of that, so ordinary applications can use it and other integrations can verify its tokens. See [how the two differ](https://github.com/ganhammar/hass-oidc-server/blob/main/docs/faq.md#how-is-this-different-from-home-assistants-built-in-sign-in).
 - **Each person decides.** A consent screen names the application, where it sends you and what it will see. For an integration that describes its access, each person chooses what the application may do there, and can change it later.
 - **Made for MCP clients.** Client ID Metadata Documents, PKCE, tokens bound to the server they are for, and rotating refresh tokens, as the MCP authorization specification asks.
 
-## Quick start
+## 🚀 Quick start
 
 **You need:** Home Assistant with HACS, an administrator account, and an HTTPS address for Home Assistant that the application can reach. For Claude, that address has to work from the internet.
 
@@ -51,7 +51,7 @@ What you can do with it:
 
 [Connecting an application](https://github.com/ganhammar/hass-oidc-server/blob/main/docs/connecting.md) walks through both, with a worked example for Grafana.
 
-## What it can do
+## 🧩 What it can do
 
 | Area | What it offers |
 |---|---|
@@ -62,7 +62,7 @@ What you can do with it:
 | Consent | A consent screen for clients you did not register, and a choice of access for integrations that describe theirs |
 | Management | A Clients page and actions for administrators, and Connected applications for everyone |
 
-## Staying in control
+## 🔒 Staying in control
 
 - **A consent screen** stops every sign-in through a client you did not register yourself, and you can require it for the ones you did.
 - **Access per application.** An integration that describes its access, such as an MCP server, has each person choose what an application may do there.
@@ -72,7 +72,7 @@ What you can do with it:
 
 See [The consent screen and Connected applications](https://github.com/ganhammar/hass-oidc-server/blob/main/docs/consent.md) and [Security](https://github.com/ganhammar/hass-oidc-server/blob/main/docs/security.md).
 
-## Documentation
+## 📚 Documentation
 
 - [Connecting an application](https://github.com/ganhammar/hass-oidc-server/blob/main/docs/connecting.md): Claude and other MCP clients, a client you register, an OpenID Connect application such as Grafana
 - [Managing clients](https://github.com/ganhammar/hass-oidc-server/blob/main/docs/clients.md): the Clients page and the actions
