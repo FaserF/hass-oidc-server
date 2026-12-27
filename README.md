@@ -8,18 +8,14 @@
 # hass-oidc-server
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/hass-oidc-server/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/hass-oidc-server/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/hass-oidc-server/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/hass-oidc-server/actions/workflows/ci.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/hass-oidc-server?style=flat-square)](https://github.com/FaserF/hass-oidc-server/releases)
-[![License](https://img.shields.io/github/license/FaserF/hass-oidc-server.svg?style=flat-square)](LICENSE)
-[![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
+[![License](https://img.shields.io/github/license/FaserF/hass-oidc-server?style=flat-square)](LICENSE)
 <!-- ha-marketplace:exclude-end -->
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Repository](https://github.com/FaserF/hass-oidc-server) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hass-oidc-server/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Repository](https://github.com/FaserF/hass-oidc-server) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/hass-oidc-server/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:custom-start -->
@@ -121,14 +117,6 @@ More sponsorship options: [https://github.com/sponsors/FaserF](https://github.co
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
-## 🤖 Autonomous Agent Commands
-
-Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
-
-- `@faserf-hermes-agent review` — Request an on-demand automated code review.
-- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
-- `@faserf-hermes-agent help` — Display supported commands and capabilities.
-
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/hass-oidc-server/issues).
